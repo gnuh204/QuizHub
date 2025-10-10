@@ -2,6 +2,7 @@ package com.example.Quiz.Hub.service.Auth;
 
 import com.example.Quiz.Hub.model.User;
 import com.example.Quiz.Hub.payload.request.Auth.RegisterRequest;
+import com.example.Quiz.Hub.payload.request.Auth.LoginRequest;
 import com.example.Quiz.Hub.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -37,9 +38,25 @@ public class AuthService {
         user.setPassword(passwordEncoder.encode(req.getPassword()));
         user.setRole("user");
         user.setCreatedAt(LocalDateTime.now());
-
         userRepository.save(user);
 
         return "✅ User registered successfully!";
     }
+    public String login(LoginRequest req) {
+        var userOpt = userRepository.findByUsernameOrEmail(req.getUsernameOrEmail(), req.getUsernameOrEmail());
+
+        if (userOpt.isEmpty()) {
+            return "❌ User not found!";
+        }
+
+        User user = userOpt.get();
+
+        if (!passwordEncoder.matches(req.getPassword(), user.getPassword())) {
+            return "❌ Invalid password!";
+        }
+
+        return "✅ Login successful for user: " + user.getUsername();
+    }
+
+
 }
