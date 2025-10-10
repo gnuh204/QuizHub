@@ -1,8 +1,10 @@
 package com.example.Quiz.Hub.model;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.Data;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "quizzes")
@@ -25,9 +27,14 @@ public class Quiz {
 
     private Double averageRating;
     private Integer totalRatings;
-    
+
     @Column(name = "created_at")
     private LocalDateTime createdAt;
-    
+
     private boolean isDeleted;
+
+    // ✅ Liên kết tới danh sách câu hỏi
+    @OneToMany(mappedBy = "quiz", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonManagedReference // Cho phép serialize danh sách Question
+    private List<Question> questions;
 }
