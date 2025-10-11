@@ -1,5 +1,7 @@
 package com.example.Quiz.Hub.service.Auth;
 
+import com.example.Quiz.Hub.exception.Auth.AuthenticationException;
+import com.example.Quiz.Hub.exception.Auth.RegistrationException;
 import com.example.Quiz.Hub.model.User;
 import com.example.Quiz.Hub.payload.request.Auth.RegisterRequest;
 import com.example.Quiz.Hub.payload.request.Auth.LoginRequest;
@@ -19,43 +21,30 @@ public class AuthService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    public String registerUser(RegisterRequest req) {
-
-        // Kiểm tra username trùng
+     public User registerUser(RegisterRequest req) {
         if (userRepository.existsByUsername(req.getUsername())) {
-            return "❌ Username already exists!";
+            throw new RegistrationException("Username already exists!");
         }
-
-        // Kiểm tra email trùng
         if (userRepository.existsByEmail(req.getEmail())) {
-            return "❌ Email already in use!";
+            throw new RegistrationException("Email already in use!");
         }
-
-        // Tạo user mới
         User user = new User();
         user.setUsername(req.getUsername());
         user.setEmail(req.getEmail());
         user.setPassword(passwordEncoder.encode(req.getPassword()));
         user.setRole("user");
         user.setCreatedAt(LocalDateTime.now());
-        userRepository.save(user);
 
-        return "✅ User registered successfully!";
+        return userRepository.save(user);
     }
-    public String login(LoginRequest req) {
-        var userOpt = userRepository.findByUsernameOrEmail(req.getUsernameOrEmail(), req.getUsernameOrEmail());
-
-        if (userOpt.isEmpty()) {
-            return "❌ User not found!";
-        }
-
-        User user = userOpt.get();
+    public User login(LoginRequest req) {
+        User user = userRepository.findByUsernameOrEmail(req.getUsernameOrEmail(), req.getUsernameOrEmail())
+                .orElseThrow(() -> new AuthenticationException("Invalid username/email or password."));
 
         if (!passwordEncoder.matches(req.getPassword(), user.getPassword())) {
-            return "❌ Invalid password!";
+            throw new AuthenticationException("Invalid username/email or password.");
         }
-
-        return "✅ Login successful for user: " + user.getUsername();
+        return user;
     }
 
 
