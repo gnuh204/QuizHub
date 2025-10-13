@@ -1,4 +1,4 @@
-package com.example.Quiz.Hub.service;
+package com.example.Quiz.Hub.service.Auth;
 
 import com.example.Quiz.Hub.model.Topic;
 import com.example.Quiz.Hub.repository.TopicRepository;

@@ -1,7 +1,8 @@
-package com.example.Quiz.Hub.controller;
+package com.example.Quiz.Hub.controller.Auth;
 
 import com.example.Quiz.Hub.model.Topic;
-import com.example.Quiz.Hub.service.TopicService;
+import com.example.Quiz.Hub.service.Auth.TopicService;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
