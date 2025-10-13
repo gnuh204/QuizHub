@@ -1,5 +1,5 @@
 // app/features/Auth/register/register.ts
-import { Component, signal } from '@angular/core'; 
+import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../core/services/auth.service';
@@ -13,15 +13,15 @@ import { Router, RouterLink } from '@angular/router';
   styleUrls: ['./register.css']
 })
 export class RegisterComponent {
-  user = { 
-    username: '', 
-    email: '', 
+  user = {
+    username: '',
+    email: '',
     password: '',
     confirmPassword: ''
   };
   registerError = signal<string>('');
   constructor(
-    private authService: AuthService, 
+    private authService: AuthService,
     private router: Router
   ) {}
   onSubmit(): void {
@@ -34,9 +34,10 @@ export class RegisterComponent {
       next: (response) => {
         if (response.success) {
           alert('Đăng ký thành công! Vui lòng đăng nhập.');
-          this.router.navigate(['/login']);
-        }
-      },
+          this.authService.setEmailConfirm(this.user.email);
+          this.router.navigate(['/confirm']);
+      }
+    },
       error: (err) => {
         const message = err.error?.message || 'Đã có lỗi xảy ra. Vui lòng thử lại.';
         this.registerError.set(message);

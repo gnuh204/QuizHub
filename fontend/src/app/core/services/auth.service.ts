@@ -8,6 +8,7 @@ import { Observable } from 'rxjs';
 export class AuthService {
   private readonly API_URL = '/api/auth';
   private readonly TOKEN_KEY = 'auth_token';
+  private emailConfirm: string = '';
 
   constructor(private http: HttpClient) { }
 
@@ -26,6 +27,14 @@ export class AuthService {
   login(credentials: any): Observable<any> {
     console.log('Đang gửi dữ liệu đăng nhập đến API:', credentials);
     return this.http.post(`${this.API_URL}/login`, credentials);
+  }
+
+  confirmEmail(email: string, code: string): Observable<any> {
+    return this.http.post(`${this.API_URL}/confirm`, { email, code });
+  }
+
+  setEmailConfirm(email: string): void {
+    this.emailConfirm=email;
   }
 
   logout(): void {
