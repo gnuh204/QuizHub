@@ -24,7 +24,7 @@ export class EmailConfirmComponent {
     private activeRouter: ActivatedRoute
   ) {}
   ngOnInit(): void {
-    this.email = this.authService['emailConfirm'];
+    this.email = this.authService.emailConfirmValue;
       if (!this.email) {
         this.confirmError.set('Email không tồn tại. Vui lòng đăng ký lại.');
       }

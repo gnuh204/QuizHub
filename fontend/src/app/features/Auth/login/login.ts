@@ -23,7 +23,8 @@ export class LoginComponent {
 
     this.authService.login(this.user).subscribe({
       next: (response) => {
-        if (response.success) {
+        if (response.success && response.data?.token) {
+          this.authService.saveToken(response.data.token);
           alert('Đăng nhập thành công!');
           this.router.navigate(['/']);
         }

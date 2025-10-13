@@ -2,22 +2,27 @@ package com.example.Quiz.Hub.controller.Auth;
 
 import com.example.Quiz.Hub.payload.request.Auth.RegisterRequest;
 import com.example.Quiz.Hub.payload.response.ApiResponse;
+import com.example.Quiz.Hub.payload.response.JwtResponse;
+import com.example.Quiz.Hub.security.CustomUserDetails;
+import com.example.Quiz.Hub.security.jwt.JwtUtils;
 import com.example.Quiz.Hub.service.Auth.AuthService;
 import com.example.Quiz.Hub.service.Auth.OtpService;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
-import lombok.val;
-
 import com.example.Quiz.Hub.common.OtpStatus;
-import com.example.Quiz.Hub.exception.Auth.AuthenticationException;
+import org.springframework.security.core.AuthenticationException;
 import com.example.Quiz.Hub.exception.Auth.RegistrationException;
 import com.example.Quiz.Hub.model.User;
 import com.example.Quiz.Hub.payload.request.Auth.LoginRequest;
 import com.example.Quiz.Hub.payload.request.Auth.SenOtpRequest;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.core.Authentication;
+
 
 
 @RestController
@@ -28,6 +33,10 @@ public class AuthController {
     private AuthService authService;
     @Autowired
     private OtpService otpService;
+    @Autowired
+    private AuthenticationManager authenticationManager;
+    @Autowired
+    private JwtUtils jwtUtils;
 
       @PostMapping("/register")
     public ResponseEntity<ApiResponse<Object>> register(@Valid @RequestBody RegisterRequest req) {
@@ -48,15 +57,31 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<Object>> login(@Valid @RequestBody LoginRequest req) {
         try {
-            User user = authService.login(req);
+          
+            Authentication authentication = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(req.getUsernameOrEmail(), req.getPassword()));
+
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+            CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
+
+            String jwt = jwtUtils.generateJwtToken(userDetails);
+            String role = userDetails.getAuthorities().iterator().next().getAuthority();
+
+            JwtResponse jwtResponse = new JwtResponse(
+                jwt,
+                userDetails.getId(),
+                userDetails.getUsername(),
+                userDetails.getEmail(),
+                role
+            );
             ApiResponse<Object> successResponse = new ApiResponse<>(
                 true,
                 "Login successful!",
-                user 
+                jwtResponse 
             );
             return ResponseEntity.ok(successResponse);
         } catch (AuthenticationException e) {
-            ApiResponse<Object> errorResponse = new ApiResponse<>(false, e.getMessage());
+            ApiResponse<Object> errorResponse = new ApiResponse<>(false, "Invalid username/email or password.");
             return new ResponseEntity<>(errorResponse, HttpStatus.UNAUTHORIZED);
         }
     }
