@@ -1,8 +1,7 @@
-package com.example.Quiz.Hub.controller.Auth;
+package com.example.Quiz.Hub.controller;
 
 import com.example.Quiz.Hub.model.Topic;
-import com.example.Quiz.Hub.service.Auth.TopicService;
-
+import com.example.Quiz.Hub.service.TopicService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -10,14 +9,14 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/client/topics")
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = "*")  // Cho phép frontend gọi API
 public class TopicController {
 
     @Autowired
     private TopicService topicService;
 
     @GetMapping
-    public List<Topic> getTopics() {
+    public List<Topic> getAllTopics() {
         return topicService.getAllTopics();
     }
 }

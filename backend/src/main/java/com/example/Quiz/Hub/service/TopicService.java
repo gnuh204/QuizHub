@@ -1,8 +1,7 @@
-package com.example.Quiz.Hub.service.Auth;
+package com.example.Quiz.Hub.service;
 
 import com.example.Quiz.Hub.model.Topic;
-import com.example.Quiz.Hub.repository.Auth.TopicRepository;
-
+import com.example.Quiz.Hub.repository.TopicRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
