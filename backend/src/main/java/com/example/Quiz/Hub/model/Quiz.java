@@ -33,7 +33,7 @@ public class Quiz {
 
     private boolean isDeleted;
 
-    // ✅ Liên kết tới danh sách câu hỏi
+    //✅ Liên kết tới danh sách câu hỏi
     @OneToMany(mappedBy = "quiz", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @JsonManagedReference // Cho phép serialize danh sách Question
     private List<Question> questions;
