@@ -30,7 +30,7 @@ export class AuthService {
   }
 
   confirmEmail(email: string, code: string): Observable<any> {
-    return this.http.post(`${this.API_URL}/confirm`, { email, code });
+    return this.http.post(`${this.API_URL}/verify-otp`, { email, code });
   }
 
   setEmailConfirm(email: string): void {

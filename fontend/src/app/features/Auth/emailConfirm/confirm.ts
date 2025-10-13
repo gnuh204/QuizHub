@@ -36,7 +36,7 @@ export class EmailConfirmComponent {
     this.authService.confirmEmail(this.email, this.code).subscribe({
       next: (response) => {
         if (response.success) {
-          this.confirmError.set('Xác nhận email thành công! Vui lòng đăng nhập.');
+          alert('Xác nhận email thành công! Vui lòng đăng nhập.');
           this.router.navigate(['/login']);
         }
         else{
