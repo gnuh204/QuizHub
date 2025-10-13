@@ -26,9 +26,10 @@ public class User {
     private String password;
 
     @Column(nullable = false)
-    private String role = "user";
+    private String role ;
 
     private Boolean isDeleted = false;
-
+    private Boolean isverified = false;
+    
     private LocalDateTime createdAt;
 }
